@@ -121,19 +121,31 @@ class Agent(Generic[OutputT]):
 
     # ── Execution ─────────────────────────────────────────────────────────────────────────
 
-    async def run(self, task: str, context: str | None = None) -> OutputT:
-        """Run the agent and return validated, grounded output."""
+    async def run(
+        self,
+        task: str,
+        context: str | None = None,
+        *,
+        tools: list[str] | None = None,
+        required_tools: list[str] | None = None,
+        max_turns: int | None = None,
+    ) -> OutputT:
+        """Run the agent and return validated, grounded output.
+
+        The keyword overrides default to the class attributes; pass them to vary a single call —
+        e.g. a `refine` path that may use tools but should not be *required* to (required_tools=[]).
+        """
         result = await self.llm.arun(
             prompt=self.build_prompt(task, context),
             system=self.system_prompt(),
             model=self.model(),
             stage=self.name,
-            tools=self.tools,
-            max_turns=self.max_turns,
+            tools=self.tools if tools is None else tools,
+            max_turns=self.max_turns if max_turns is None else max_turns,
             output_schema=self.output_model.model_json_schema(),
         )
         self.last_result = result
-        self._enforce_grounding(result)
+        self._enforce_grounding(result, required_tools)
         return self._validate(result)
 
     def run_sync(self, task: str, context: str | None = None) -> OutputT:
@@ -142,9 +154,13 @@ class Agent(Generic[OutputT]):
 
     # ── Guards ────────────────────────────────────────────────────────────────────────────
 
-    def _enforce_grounding(self, result: LLMResult) -> None:
-        """Reject output if any required tool was not actually invoked (grounding in code)."""
-        not_called = [t for t in self.required_tools if result.tool_calls.get(t, 0) < 1]
+    def _enforce_grounding(self, result: LLMResult, required_tools: list[str] | None = None) -> None:
+        """Reject output if any required tool was not actually invoked (grounding in code).
+
+        `required_tools` defaults to the class attribute; pass [] to skip the check for one call.
+        """
+        required = self.required_tools if required_tools is None else required_tools
+        not_called = [t for t in required if result.tool_calls.get(t, 0) < 1]
         if not_called:
             error(self.name, f"required tool(s) not called: {not_called} "
                              f"(tool_calls={result.tool_calls or 'none'})")
