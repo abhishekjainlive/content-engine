@@ -18,10 +18,12 @@ import anyio
 from ..trace import trace, warn
 from .base import Agent
 from .ideation_memory import DEFAULT_DATA_DIR
+from .quality_schemas import QualityReport
 from .research_schemas import ResearchBrief
 from .scriptwriter_schemas import ExperimentTag, Script, ScriptModelOutput
 
 DEFAULT_SCRIPT_PATH = DEFAULT_DATA_DIR / "script.md"
+DEFAULT_SCRIPT_JSON = DEFAULT_DATA_DIR / "script.json"
 DEFAULT_STRATEGY_PATH = Path(__file__).resolve().parents[3] / "docs" / "STRATEGY.md"
 
 # Style variants — the experimentation register seam. Register new variants here to A/B the craft.
@@ -73,6 +75,63 @@ class ScriptwriterAgent(Agent[ScriptModelOutput]):
         text = Path(brief_md_path).read_text(encoding="utf-8")
         return await self._write(text, topic or "(from research brief)", **kwargs)
 
+    async def revise(
+        self, prior: Script, report: QualityReport, *,
+        brief_text: str | None = None, export_path: str | Path | None = None,
+    ) -> Script:
+        """Produce an improved Script from a prior Script + the QualityReport's revision notes.
+
+        The optimizer half of the evaluator-optimizer loop. Preserves style, experiment id, and
+        target length; addresses the editor's notes while keeping what already works.
+        """
+        notes = "\n".join(f"- {n.beat_ref}: {n.issue} → FIX: {n.fix}" for n in report.revision_notes) \
+            or "(no line-item notes; raise the weakest dimensions below)"
+        weak = ", ".join(f"{d}={s.score}/5" for d, s in report.dimensions.items() if s.score <= 3) \
+            or "none flagged ≤3"
+        trace(self.name, f"revising script (prior composite {report.composite:.1f}; weak: {weak})")
+
+        context_parts = [
+            "## CHANNEL STRATEGY (binding)\n" + self.strategy_path.read_text(encoding="utf-8"),
+            self._serialize_script(prior),
+            f"## EDITOR VERDICT\ncomposite {report.composite:.1f}/100 "
+            f"(threshold {report.threshold:.0f}) — FAILED.\nWeak dimensions: {weak}\n"
+            f"Overall: {report.overall_comment}",
+            "## REVISION NOTES (address each)\n" + notes,
+        ]
+        if brief_text:
+            context_parts.insert(1, brief_text)
+
+        out = await self.run(
+            "Revise the script to address EVERY revision note and lift the weak dimensions. Keep "
+            "what already works; do not regress strong beats. Preserve the style and target length.",
+            "\n\n".join(context_parts),
+        )
+        script = self._assemble(out, prior.style, prior.experiment.experiment_id,
+                                prior.target_minutes_min, prior.target_minutes_max)
+        self.export_markdown(script, export_path)
+        return script
+
+    def revise_sync(self, prior: Script, report: QualityReport, **kwargs) -> Script:
+        return anyio.run(lambda: self.revise(prior, report, **kwargs))
+
+    def _serialize_script(self, s: Script) -> str:
+        beats = "\n".join(
+            f"[beat {i} | {b.role} | ~{b.approx_seconds}s] {b.narration}"
+            for i, b in enumerate(s.beats, 1)
+        )
+        return (
+            "## PRIOR SCRIPT (to revise)\n"
+            f"WORKING TITLE: {s.working_title}\nTHESIS: {s.thesis}\nHOOK: {s.hook}\n"
+            f"MENTAL-MODEL PAYOFF: {s.mental_model_payoff}\nCTA: {s.cta}\n\nBEATS:\n{beats}"
+        )
+
+    def export_json(self, script: Script, path: str | Path | None = None) -> Path:
+        """Persist the structured Script so downstream stages consume the typed object."""
+        out = Path(path) if path else DEFAULT_SCRIPT_JSON
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(script.model_dump_json(indent=2), encoding="utf-8")
+        return out
+
     def write_sync(self, brief: ResearchBrief, **kwargs) -> Script:
         return anyio.run(lambda: self.write(brief, **kwargs))
 
@@ -105,6 +164,7 @@ class ScriptwriterAgent(Agent[ScriptModelOutput]):
         )
         script = self._assemble(out, style, experiment_id, lo, hi)
         path = self.export_markdown(script, export_path)
+        self.export_json(script)  # typed artifact for downstream stages (pipeline hygiene)
         flag = "within target" if script.within_target else "OUTSIDE target"
         trace(self.name, f"script ready: {len(script.beats)} beats, "
                          f"~{script.total_runtime_seconds // 60}m{script.total_runtime_seconds % 60:02d}s "

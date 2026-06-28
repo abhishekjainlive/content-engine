@@ -72,6 +72,24 @@ class ScoringWeights(BaseModel):
     audience_quality: float = 1 / 3
 
 
+class QualityWeights(BaseModel):
+    """Quality-evaluator dimension weights (balanced defaults — all equal, tunable).
+
+    Weights are RELATIVE: the evaluator normalizes them to sum to 1.0, so the composite is
+    100 * Σ(normalized_weight * score/5), percent-of-max. Five dimensions map to STRATEGY §7's
+    quality bar; three add engagement/honesty. Raise any weight to emphasize it.
+    """
+
+    thesis: float = 1.0                 # §7.1 one sharp, defensible thesis
+    mental_model: float = 1.0           # §7.2 reusable mental model
+    accuracy_sourcing: float = 1.0      # §7.3 accurate & sourced
+    hook: float = 1.0                   # §7.4 hooks hard in ~15s
+    net_new: float = 1.0                # §7.5 net-new, not templated
+    retention_structure: float = 1.0    # open loops, re-hooks, pacing
+    intellectual_honesty: float = 1.0   # honest handling of contested/uncertain claims
+    voice_fit: float = 1.0              # voice/style fit (STRATEGY §8)
+
+
 class Settings(BaseSettings):
     """Top-level configuration, populated from environment / .env."""
 
@@ -91,9 +109,10 @@ class Settings(BaseSettings):
     models: AgentModels = Field(default_factory=AgentModels)
     budgets: LoopBudgets = Field(default_factory=LoopBudgets)
     scoring: ScoringWeights = Field(default_factory=ScoringWeights)
+    quality: QualityWeights = Field(default_factory=QualityWeights)
 
-    # Quality gate: a video may ship only if it clears all 5 rubric points (STRATEGY.md §7).
-    quality_pass_threshold: int = Field(default=5, ge=1, le=5)
+    # Quality gate: minimum weighted composite (0-100) for a script to PASS (STRATEGY.md §7).
+    quality_pass_threshold: float = Field(default=80.0, ge=0, le=100)
 
     # How many ranked ideas the Ideation agent produces per batch.
     ideation_batch_size: int = Field(default=10, ge=1)
