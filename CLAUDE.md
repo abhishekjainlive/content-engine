@@ -81,6 +81,9 @@ youtube-engine/
 7. **Right-size the model.** Use the cheapest model that clears the quality bar for each agent
    (configured in `config.py`). Don't default everything to the largest model.
 8. **Vendor-neutral, no key leakage, clean public-repo hygiene.**
+9. **Least privilege.** Every agent declares its minimal toolset via `tools=`; allowlist, never
+   denylist. `tools=` is the security boundary (`allowed_tools` only auto-approves — it does not
+   confine, and denylists get routed around). All tool scoping goes through `llm.py`.
 
 ## 6. How we work (the agentic loop)
 
