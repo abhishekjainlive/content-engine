@@ -38,7 +38,9 @@ class LoopBudgets(BaseModel):
     """Explicit caps for every agentic loop (§5.4)."""
 
     quality_max_iterations: int = Field(default=3, ge=1)   # evaluator-optimizer revise cap
-    research_max_searches: int = Field(default=6, ge=1)    # parallel search fan-out cap
+    research_max_searches: int = Field(default=12, ge=1)   # deep-research search-depth cap.
+    # NOTE: deep research is the expensive stage — each search/fetch is a model turn, so raising
+    # this raises both latency and cost. The Research agent derives its turn budget from this.
 
 
 class ScoringWeights(BaseModel):
