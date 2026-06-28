@@ -88,6 +88,8 @@ class Agent(Generic[OutputT]):
         self.settings = settings or load_settings()
         self.llm = llm or LLM(self.settings)
         self.prompts_dir = Path(prompts_dir) if prompts_dir else DEFAULT_PROMPTS_DIR
+        # Metrics from the most recent run (cost, tool_calls, usage) — for observability (§5.3).
+        self.last_result: LLMResult | None = None
 
     # ── Resolution hooks (overridable) ────────────────────────────────────────────────────
 
@@ -130,6 +132,7 @@ class Agent(Generic[OutputT]):
             max_turns=self.max_turns,
             output_schema=self.output_model.model_json_schema(),
         )
+        self.last_result = result
         self._enforce_grounding(result)
         return self._validate(result)
 

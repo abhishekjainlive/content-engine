@@ -29,6 +29,9 @@ dist/
 .vscode/
 *.swp
 
+# Runtime data stores (keep the dir, ignore the live JSON state)
+data/*.json
+
 # Generated media / working artifacts
 output/
 *.mp4

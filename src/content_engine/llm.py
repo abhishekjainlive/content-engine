@@ -159,13 +159,18 @@ class LLM:
 
         tool_calls: dict[str, int] = {}
         result: ResultMessage | None = None
-        async for message in query(prompt=prompt, options=options):
-            if isinstance(message, AssistantMessage):
-                for block in message.content:
-                    if isinstance(block, (ToolUseBlock, ServerToolUseBlock)):
-                        tool_calls[block.name] = tool_calls.get(block.name, 0) + 1
-            elif isinstance(message, ResultMessage):
-                result = message
+        try:
+            async for message in query(prompt=prompt, options=options):
+                if isinstance(message, AssistantMessage):
+                    for block in message.content:
+                        if isinstance(block, (ToolUseBlock, ServerToolUseBlock)):
+                            tool_calls[block.name] = tool_calls.get(block.name, 0) + 1
+                elif isinstance(message, ResultMessage):
+                    result = message
+        except LLMError:
+            raise
+        except Exception as e:  # SDK/CLI errors (e.g. max-turns) surface as bare exceptions
+            raise LLMError(f"{stage}: SDK call failed: {e}") from e
 
         if result is None:
             raise LLMError(f"{stage}: no ResultMessage returned from query()")

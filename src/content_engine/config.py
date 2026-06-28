@@ -62,6 +62,9 @@ class Settings(BaseSettings):
     # Quality gate: a video may ship only if it clears all 5 rubric points (STRATEGY.md §7).
     quality_pass_threshold: int = Field(default=5, ge=1, le=5)
 
+    # How many ranked ideas the Ideation agent produces per batch.
+    ideation_batch_size: int = Field(default=10, ge=1)
+
 
 def load_settings() -> Settings:
     """Load settings from environment / .env. Call once and pass down the pipeline."""
