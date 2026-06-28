@@ -64,6 +64,8 @@ youtube-engine/
 │   └── platforms/          # youtube / instagram adapters (SaaS multi-platform seam)
 ├── prompts/                # system prompts as versioned files (editable, reviewable)
 ├── evals/                  # quality rubric + eval harness
+├── videos/<slug>/          # TRACKED approved per-video deliverables (e.g. script.json/.md)
+├── data/                   # gitignored transient runtime artifacts (run outputs, JSON twins)
 └── .claude/
     ├── agents/             # Claude Code subagents for the DEV workflow
     └── commands/           # custom slash commands
@@ -84,6 +86,9 @@ youtube-engine/
 9. **Least privilege.** Every agent declares its minimal toolset via `tools=`; allowlist, never
    denylist. `tools=` is the security boundary (`allowed_tools` only auto-approves — it does not
    confine, and denylists get routed around). All tool scoping goes through `llm.py`.
+10. **Deliverables vs. transient artifacts.** Approved per-video deliverables live tracked under
+    `videos/<slug>/` (the canonical version-controlled record, e.g. `script.json`/`script.md`);
+    `data/` holds gitignored transient runtime artifacts. Promote to `videos/<slug>/` on approval.
 
 ## 6. How we work (the agentic loop)
 

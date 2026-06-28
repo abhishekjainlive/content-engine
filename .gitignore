@@ -29,11 +29,12 @@ dist/
 .vscode/
 *.swp
 
-# Runtime data stores + generated artifacts (keep the dir, ignore the contents)
+# Transient runtime artifacts live in data/ and are NOT tracked.
+# Approved, final per-video deliverables live TRACKED under videos/<slug>/ (see CLAUDE.md).
 data/*.json
 data/*.md
 
-# Generated media / working artifacts
+# Generated media / working artifacts (large binaries stay out of git, incl. under videos/)
 output/
 *.mp4
 *.wav
