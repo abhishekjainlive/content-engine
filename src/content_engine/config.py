@@ -98,6 +98,11 @@ class Settings(BaseSettings):
     # How many ranked ideas the Ideation agent produces per batch.
     ideation_batch_size: int = Field(default=10, ge=1)
 
+    # Scriptwriter defaults (style is the experimentation seam — see scriptwriter.py).
+    script_default_style: str = "measured_authority"
+    script_target_minutes_min: int = Field(default=8, ge=1)
+    script_target_minutes_max: int = Field(default=14, ge=1)
+
 
 def load_settings() -> Settings:
     """Load settings from environment / .env. Call once and pass down the pipeline."""
