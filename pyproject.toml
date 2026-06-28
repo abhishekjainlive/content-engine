@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "content-engine"
+version = "0.1.0"
+description = "A faceless, automated video pipeline of specialized agents — engineered to become a multi-platform (YouTube + Instagram) SaaS for creators."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary" }
+authors = [{ name = "Abhishek Jain" }]
+
+dependencies = [
+    "claude-agent-sdk>=0.1.0",  # the production Claude Agent SDK (bundles the Claude Code CLI)
+    "pydantic>=2.0",            # config validation
+    "pydantic-settings>=2.0",   # env-backed settings (Pydantic v2)
+    "python-dotenv>=1.0",       # load .env
+    "rich>=13.0",               # colored tracing + banners
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.5",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/content_engine"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
