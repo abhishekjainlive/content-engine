@@ -2,6 +2,10 @@
 
 > Owned by the Creative Director agent. Visual identity + emotional promise for the channel. Generated from grounded research; evolve via `CreativeDirectorAgent.refine`.
 
+## ✅ Active direction (LOCKED): First Principles
+
+**First Principles** is the channel's canonical direction — downstream Packaging and Production read it by default. Compounding and Throughline remain approved alternative scene-styles the consistency system may borrow from (see Recommendation).
+
 ## Competitive landscape & rationale
 
 The 'big ideas' explainer lane has a visible house style, and our job is to look credible inside it while signaling higher-order thinking. Observed signatures: PolyMatter — flat geometric vector, cool palette anchored on red/black, map and icon systems, calm narration over tight motion (it competes on 'sleek + sharp scripting'). Wendover — muted blues/greys, maps and route lines, b-roll plus chart overlays, restrained. Johnny Harris — warm desaturated cinematic footage with hand-drawn map annotations and a personal, face-forward voice. Kurzgesagt — the opposite pole: ultra-saturated flat illustration on deep space backgrounds, rounded shapes, mascot birds, bespoke frame-by-frame animation (impossible to fully automate on budget, and increasingly imitated by slop, so leaning into it reads derivative). Finance/business convention (per palette and branding guides) skews to authority cues: navy/charcoal/black grounds, clean whites, and ONE confident accent (gold, emerald, teal, azure) reserved for the data that matters — restraint and white space read as 'premium' and 'trustworthy.' Educational-design research is decisive on motion: signaling (on-screen cues that point the eye), spatial + temporal contiguity (word and picture together, in the same place at the same moment), and 'dynamic but controlled' motion that never goes static OR effects-busy. Anti-patterns to avoid are the literal visual tells of AI slop that YouTube is now terminating channels over (16 channels / 35M subs purged under the inauthentic-content policy): generic stock-photo montages, mismatched/melting AI imagery, templated lower-thirds, arbitrary zooms on still images, default fonts, and saturated rainbow palettes with no hierarchy. Our defensible move: a restrained, editorial, schematic system where TYPE and a disciplined DATA/LINE language carry the load (the look of synthesis), rather than character animation we can't sustain — which is also the most automatable, most consistent, and least sloppy path.
@@ -18,7 +22,7 @@ The 'big ideas' explainer lane has a visible house style, and our job is to look
 
 ---
 
-## Direction 1: First Principles
+## Direction 1: First Principles  ✅ ACTIVE
 
 **Name rationale:** The channel's promise is to strip something familiar down to the system underneath and hand back a reusable model — literally reasoning from first principles. The name states the method (McKinsey-grade, thesis-first) as the brand, signaling 'quality of thinking' before a single frame plays. It is also evergreen across all four pillars (everyday economics, markets, strategy, the future) without boxing us into 'finance bro' territory.
 

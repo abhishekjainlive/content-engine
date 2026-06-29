@@ -101,6 +101,49 @@ def test_bible_requires_directions():
     assert b.recommendation.direction_name in {d.name for d in b.directions}
 
 
+# ── active / locked direction ───────────────────────────────────────────────────────────────
+
+def test_selected_direction_falls_back_to_recommendation():
+    b = _bible()                                  # active_direction = None
+    assert b.active_direction is None
+    assert b.selected_direction().name == b.recommendation.direction_name   # "The Mechanism"
+
+
+def test_selected_direction_uses_locked_when_set():
+    b = _bible()
+    b.active_direction = "Ledger"                  # lock a non-recommended direction
+    assert b.selected_direction().name == "Ledger"
+
+
+def test_active_direction_must_be_known():
+    import pytest as _pytest
+    data = _bible().model_dump()
+    data["active_direction"] = "Nonexistent"
+    with _pytest.raises(ValueError):
+        BrandBible.model_validate(data)
+
+
+def test_locked_direction_marked_in_markdown(tmp_path):
+    b = _bible()
+    b.active_direction = "Ledger"
+    out = CreativeDirectorAgent().export_markdown(b, tmp_path / "bb.md")
+    text = out.read_text()
+    assert "Active direction (LOCKED): Ledger" in text
+    assert "Direction 1: Ledger  ✅ ACTIVE" in text
+    assert "The Mechanism" in text                 # alternatives still documented
+
+
+def test_load_brand_bible_roundtrip(tmp_path):
+    from content_engine.agents.creative_director import load_brand_bible
+    b = _bible()
+    b.active_direction = "Ledger"
+    p = tmp_path / "brand_bible.json"
+    p.write_text(b.model_dump_json(), encoding="utf-8")
+    loaded = load_brand_bible(p)
+    assert loaded.active_direction == "Ledger"
+    assert loaded.selected_direction().name == "Ledger"
+
+
 # ── live end-to-end (auto-skip without auth) ────────────────────────────────────────────────
 
 @pytest.mark.slow

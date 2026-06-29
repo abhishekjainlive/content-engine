@@ -8,7 +8,7 @@ and the director's own recommendation.
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class ColorSwatch(BaseModel):
@@ -89,4 +89,25 @@ class BrandBible(BaseModel):
     directions: list[BrandDirection] = Field(description="2-3 distinct, grounded directions")
     consistency_system: ConsistencySystem
     recommendation: Recommendation
+    # The LOCKED/active direction (a human decision). Downstream Packaging/Production read this.
+    # None => not yet locked; falls back to the director's recommendation.
+    active_direction: str | None = None
     notes: str | None = None
+
+    @model_validator(mode="after")
+    def _active_must_be_known(self) -> "BrandBible":
+        if self.active_direction is not None:
+            names = {d.name for d in self.directions}
+            if self.active_direction not in names:
+                raise ValueError(
+                    f"active_direction {self.active_direction!r} is not one of {sorted(names)}"
+                )
+        return self
+
+    def selected_direction(self) -> BrandDirection:
+        """The active direction object — the locked one, else the recommended one."""
+        target = self.active_direction or self.recommendation.direction_name
+        for d in self.directions:
+            if d.name == target:
+                return d
+        raise ValueError(f"no direction named {target!r} in the bible")

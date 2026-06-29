@@ -22,8 +22,14 @@ from .ideation_memory import DEFAULT_DATA_DIR
 
 _REPO = Path(__file__).resolve().parents[3]
 DEFAULT_BRAND_MD = _REPO / "docs" / "BRAND_BIBLE.md"
-DEFAULT_BRAND_JSON = DEFAULT_DATA_DIR / "brand_bible.json"
+DEFAULT_BRAND_JSON = _REPO / "docs" / "brand_bible.json"   # tracked typed twin (CD-owned, §4)
 DEFAULT_STRATEGY_PATH = _REPO / "docs" / "STRATEGY.md"
+
+
+def load_brand_bible(path: str | Path | None = None) -> BrandBible:
+    """Load the canonical typed Brand Bible (for downstream Packaging/Production)."""
+    p = Path(path) if path else DEFAULT_BRAND_JSON
+    return BrandBible.model_validate_json(p.read_text(encoding="utf-8"))
 
 
 class CreativeDirectorAgent(Agent[BrandBible]):
@@ -98,20 +104,35 @@ class CreativeDirectorAgent(Agent[BrandBible]):
         return out
 
     def _render_markdown(self, b: BrandBible) -> str:
+        active = b.active_direction or b.recommendation.direction_name
+        locked = b.active_direction is not None
         L: list[str] = [
             "# Brand Bible", "",
             "> Owned by the Creative Director agent. Visual identity + emotional promise for the "
             "channel. Generated from grounded research; evolve via `CreativeDirectorAgent.refine`.",
             "",
-            "## Competitive landscape & rationale", "", b.competitive_landscape.summary, "",
-            "**Sources:**",
         ]
+        if locked:
+            others = [d.name for d in b.directions if d.name != active]
+            L += [
+                f"## ✅ Active direction (LOCKED): {active}", "",
+                f"**{active}** is the channel's canonical direction — downstream Packaging and "
+                "Production read it by default. "
+                + (f"{' and '.join(others)} remain approved alternative scene-styles the "
+                   "consistency system may borrow from (see Recommendation)." if others else ""),
+                "",
+            ]
+        L += ["## Competitive landscape & rationale", "", b.competitive_landscape.summary, "",
+              "**Sources:**"]
         for s in b.competitive_landscape.sources:
             L.append(f"- [{s.title}]({s.url}) — {s.takeaway}")
         L += ["", "---", ""]
 
         for i, d in enumerate(b.directions, 1):
-            L += [f"## Direction {i}: {d.name}", "", f"**Name rationale:** {d.name_rationale}", "",
+            badge = "  ✅ ACTIVE" if d.name == active and locked else (
+                "  ⭐ recommended" if d.name == active else "")
+            L += [f"## Direction {i}: {d.name}{badge}", "",
+                  f"**Name rationale:** {d.name_rationale}", "",
                   "**Palette:**", "", "| Role | Hex | Name | Why |", "| --- | --- | --- | --- |"]
             for c in d.palette:
                 L.append(f"| {c.role} | `{c.hex}` | {c.name} | {_esc(c.why)} |")
