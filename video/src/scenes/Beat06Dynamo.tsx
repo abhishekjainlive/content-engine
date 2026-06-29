@@ -1,6 +1,11 @@
 // Beat 6 — the dynamo "unit-drive" reveal. A factory schematic self-draws: a single CENTRAL
 // MOTOR wired to every machine (the old layout), resolving to the accented UNIT DRIVE insight.
 // Exercises FrameworkBuilder. Caption is driven from the Script JSON beat.
+//
+// TODO (full assembly): rework into a true BEFORE→AFTER REFLOW — the central-drive layout
+// (one motor, belts/shafts radiating to clustered machines) should TRANSFORM into the unit-drive
+// layout (each machine its own motor, reorganized into a clean production line). The current
+// static central→unit hierarchy reads muddled; the payoff is the visible reorganization.
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 

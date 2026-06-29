@@ -19,6 +19,7 @@ dependencies = [
     "rich>=13.0",               # colored tracing + banners
     "elevenlabs>=2.0",          # voiceover (TTS) — Production stage
     "requests>=2.0",            # stock-media (Pexels) HTTP — Production stage
+    "mutagen>=1.45",            # audio duration measurement (audio-first timing) — Production
 ]
 
 [project.optional-dependencies]

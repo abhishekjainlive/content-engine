@@ -1,5 +1,6 @@
 import { Composition } from "remotion";
 
+import { Assembly, ASSEMBLY_STUB, assemblyDuration } from "./Assembly";
 import { Beat01Hook } from "./scenes/Beat01Hook";
 import { Beat01Franklin, Beat01Archivo, Beat01Oswald } from "./scenes/Beat01Fonts";
 import { Beat06Dynamo } from "./scenes/Beat06Dynamo";
@@ -14,6 +15,20 @@ import { Starter } from "./Starter";
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      {/* Audio-first assembly — duration computed from the manifest's per-beat audio lengths. */}
+      <Composition
+        id="Assembly"
+        component={Assembly}
+        fps={30}
+        width={1920}
+        height={1080}
+        durationInFrames={150}
+        defaultProps={ASSEMBLY_STUB}
+        calculateMetadata={({ props }) => ({
+          durationInFrames: assemblyDuration(props.beats, props.transitionFrames),
+          fps: props.fps ?? 30,
+        })}
+      />
       <Composition id="Starter" component={Starter} durationInFrames={150} fps={30} width={1920} height={1080} />
       <Composition
         id="Beat01"

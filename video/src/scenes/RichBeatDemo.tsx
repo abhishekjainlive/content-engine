@@ -3,10 +3,13 @@
 // the brand graphics (label, Fraunces headline, amber HighlightSweep, framed photo inset).
 // Demonstrates the upgraded look; NOT wired into assembly. Assets in video/public/ are git-ignored.
 import React from "react";
-import { AbsoluteFill, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, Loop, OffthreadVideo, interpolate, staticFile, useCurrentFrame } from "remotion";
 
 import { HighlightSweep } from "../components/HighlightSweep";
 import { theme } from "../theme";
+
+// Length (frames @30fps) of the current public/broll.mp4 — loops to fill longer beats.
+const BROLL_LOOP_FRAMES = 218;
 
 export const RichBeatDemo: React.FC = () => {
   const frame = useCurrentFrame();
@@ -16,14 +19,16 @@ export const RichBeatDemo: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: theme.colors.background }}>
-      {/* 1. B-roll, desaturated + darkened so the brand grade can take over. */}
+      {/* 1. B-roll (looped), desaturated + darkened so the brand grade can take over. */}
       <AbsoluteFill>
-        <OffthreadVideo
-          src={staticFile("broll.mp4")}
-          muted
-          style={{ width: "100%", height: "100%", objectFit: "cover",
-                   filter: "saturate(0.3) brightness(0.55) contrast(1.05)" }}
-        />
+        <Loop durationInFrames={BROLL_LOOP_FRAMES}>
+          <OffthreadVideo
+            src={staticFile("broll.mp4")}
+            muted
+            style={{ width: "100%", height: "100%", objectFit: "cover",
+                     filter: "saturate(0.3) brightness(0.55) contrast(1.05)" }}
+          />
+        </Loop>
       </AbsoluteFill>
 
       {/* 2. Navy duotone tint (recolor) + 3. bottom gradient for caption legibility. */}

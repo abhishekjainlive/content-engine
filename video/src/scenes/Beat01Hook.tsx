@@ -64,12 +64,12 @@ export const Beat01Hook: React.FC<
           durationInFrames={45}
           boxed
           fontFamily={props.headlineFontFamily ?? theme.fonts.headline}
-          fontWeight={props.headlineWeight ?? theme.weight.bold}
+          fontWeight={props.headlineWeight ?? theme.weight.black}
         />
 
         <div style={{ marginTop: theme.space.xxl }}>
           <HighlightSweep startFrame={70} durationInFrames={24} fontSize={theme.type.h2}>
-            Almost no one read the report
+            Almost no one read the report.
           </HighlightSweep>
         </div>
       </AbsoluteFill>

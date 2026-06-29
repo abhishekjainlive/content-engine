@@ -1,13 +1,14 @@
 // Brand theme for Remotion — loads the generated tokens (single source of truth: the Brand Bible)
 // plus the design-system type scale/spacing for the "First Principles" editorial register.
 // Components import { theme } from "./theme" and never hard-code colors or sizes.
-import { loadFont as loadFraunces } from "@remotion/google-fonts/Fraunces";
+import { loadFont as loadFranklin } from "@remotion/google-fonts/LibreFranklin";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 
 import brand from "./brand-theme.json";
 
-// Editorial serif for headlines; clean humanist sans for body/data (per the Brand Bible).
-const fraunces = loadFraunces("normal", { weights: ["400", "600", "700"], subsets: ["latin"] });
+// LOCKED headline: Libre Franklin (Franklin Gothic lineage, Vox newsroom energy) — Black for
+// hero display. Body stays Inter (clean humanist sans).
+const franklin = loadFranklin("normal", { weights: ["400", "600", "700", "900"], subsets: ["latin"] });
 const inter = loadInter("normal", { weights: ["400", "600", "700"], subsets: ["latin"] });
 
 export const theme = {
@@ -21,7 +22,7 @@ export const theme = {
     text: string;
   },
   fonts: {
-    headline: fraunces.fontFamily, // Fraunces
+    headline: franklin.fontFamily, // Libre Franklin
     body: inter.fontFamily, // Inter
   },
   // Type scale (px at 1080p) — relative, not arbitrary. The brand system's "magazine masthead
@@ -36,7 +37,7 @@ export const theme = {
     caption: 24,
     label: 20, // uppercase, tracked
   },
-  weight: { regular: 400, semibold: 600, bold: 700 },
+  weight: { regular: 400, semibold: 600, bold: 700, black: 900 },
   space: { xs: 8, sm: 16, md: 24, lg: 40, xl: 64, xxl: 96 },
   radius: { sm: 6, md: 12, lg: 20 },
 } as const;
