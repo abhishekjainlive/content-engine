@@ -17,6 +17,7 @@ dependencies = [
     "pydantic-settings>=2.0",   # env-backed settings (Pydantic v2)
     "python-dotenv>=1.0",       # load .env
     "rich>=13.0",               # colored tracing + banners
+    "elevenlabs>=2.0",          # voiceover (TTS) — Production stage
 ]
 
 [project.optional-dependencies]

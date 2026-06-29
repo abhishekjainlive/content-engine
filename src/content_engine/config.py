@@ -104,6 +104,17 @@ class Settings(BaseSettings):
     # Secret — read from ANTHROPIC_API_KEY (no prefix, matching SDK convention).
     anthropic_api_key: str = Field(default="", alias="ANTHROPIC_API_KEY")
 
+    # Voiceover (ElevenLabs). Key read from ELEVENLABS_API_KEY (no prefix).
+    elevenlabs_api_key: str = Field(default="", alias="ELEVENLABS_API_KEY")
+    elevenlabs_model_id: str = "eleven_multilingual_v2"   # high-quality narration model
+    # "Measured authority" candidates to audition (calm, credible, mid-tone). selected_voice is
+    # set once we pick; downstream voiceover uses it.
+    # Documentary-narrator picks (middle-aged, formal/mature, narrative/educational use-cases).
+    voice_candidates: list[str] = Field(
+        default_factory=lambda: ["Daniel", "George", "Brian", "Eric", "Bill"]
+    )
+    selected_voice: str | None = None
+
     # A safe default model for ad-hoc calls; per-agent overrides live in `models`.
     default_model: str = OPUS
 
