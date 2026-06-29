@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 
 import { Assembly, ASSEMBLY_STUB, assemblyDuration } from "./Assembly";
+import { KineticAssembly, KINETIC_STUB } from "./KineticAssembly";
 import { Beat01Hook } from "./scenes/Beat01Hook";
 import { Beat01Franklin, Beat01Archivo, Beat01Oswald } from "./scenes/Beat01Fonts";
 import { Beat06Dynamo } from "./scenes/Beat06Dynamo";
@@ -26,6 +27,20 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={ASSEMBLY_STUB}
         calculateMetadata={({ props }) => ({
           durationInFrames: assemblyDuration(props.beats, props.transitionFrames),
+          fps: props.fps ?? 30,
+        })}
+      />
+      {/* Graphics-driven continuous-motion assembly (Series = sequential audio, no overlap). */}
+      <Composition
+        id="Kinetic"
+        component={KineticAssembly}
+        fps={30}
+        width={1920}
+        height={1080}
+        durationInFrames={150}
+        defaultProps={KINETIC_STUB}
+        calculateMetadata={({ props }) => ({
+          durationInFrames: assemblyDuration(props.beats, 0),
           fps: props.fps ?? 30,
         })}
       />

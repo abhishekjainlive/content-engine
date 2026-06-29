@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import pytest
 
+from pathlib import Path
+
 from content_engine.config import Settings
-from content_engine.production.voiceover import ElevenLabsNarrator, NarratorError
+from content_engine.production.voiceover import ElevenLabsNarrator, NarratorError, Narration
 
 
 def test_raises_without_api_key():
@@ -45,3 +47,15 @@ def test_find_candidates_matches_leading_name_token():
 def test_find_candidates_empty_when_none_match():
     n = _StubNarrator({"Sarah - Mature": "v3"})
     assert n.find_candidates(["Daniel", "Brian"]) == {}
+
+
+# ── narration timing (for kinetic typography sync) ──────────────────────────────────────────
+
+def test_narration_phrase_start_and_duration():
+    import pytest
+    n = Narration(text="Hello world", audio_path=Path("x.mp3"), chars="Hello world",
+                  char_starts_s=[i * 0.1 for i in range(11)])
+    assert n.phrase_start("world") == pytest.approx(0.6)   # 'w' at char index 6
+    assert n.phrase_start("WORLD") == pytest.approx(0.6)   # case-insensitive fallback
+    assert n.phrase_start("absent") is None
+    assert n.duration_s == pytest.approx(1.0)

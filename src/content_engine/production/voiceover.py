@@ -9,6 +9,8 @@ the channel monetizes. The free tier is fine for auditioning voices.
 
 from __future__ import annotations
 
+import base64
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
@@ -16,6 +18,27 @@ from ..config import Settings, load_settings
 from ..trace import trace, warn
 
 _OUTPUT_FORMAT = "mp3_44100_128"
+
+
+@dataclass(slots=True)
+class Narration:
+    """Synthesized narration with per-character timing, for narration-synced kinetic typography."""
+
+    text: str
+    audio_path: Path
+    chars: str
+    char_starts_s: list[float]
+
+    def phrase_start(self, phrase: str) -> float | None:
+        """Start time (seconds) of `phrase` within the narration, or None if not found."""
+        i = self.chars.find(phrase)
+        if i < 0:
+            i = self.chars.lower().find(phrase.lower())
+        return self.char_starts_s[i] if 0 <= i < len(self.char_starts_s) else None
+
+    @property
+    def duration_s(self) -> float:
+        return self.char_starts_s[-1] if self.char_starts_s else 0.0
 
 
 class NarratorError(RuntimeError):
@@ -63,11 +86,20 @@ class ElevenLabsNarrator:
                 warn("voiceover", f"candidate voice {n!r} not available on this account")
         return found
 
-    def synthesize(self, text: str, *, voice_id: str, out_path: Path) -> Path:
+    def _voice_settings(self, voice_settings: dict | None):
+        if not voice_settings:
+            return None
+        from elevenlabs.types import VoiceSettings  # lazy import
+
+        return VoiceSettings(**voice_settings)
+
+    def synthesize(self, text: str, *, voice_id: str, out_path: Path,
+                   voice_settings: dict | None = None) -> Path:
         """Synthesize `text` with `voice_id` to an MP3 at `out_path`."""
         try:
             audio = self._client.text_to_speech.convert(
                 voice_id=voice_id, text=text, model_id=self.model_id, output_format=_OUTPUT_FORMAT,
+                voice_settings=self._voice_settings(voice_settings),
             )
             out_path.parent.mkdir(parents=True, exist_ok=True)
             with open(out_path, "wb") as f:
@@ -77,3 +109,23 @@ class ElevenLabsNarrator:
             raise NarratorError(f"synthesis failed for voice {voice_id}: {e}") from e
         trace("voiceover", f"wrote {out_path.name} ({out_path.stat().st_size} bytes)")
         return out_path
+
+    def synthesize_with_timestamps(self, text: str, *, voice_id: str, out_path: Path,
+                                   voice_settings: dict | None = None) -> Narration:
+        """Synthesize with per-character timing (for narration-synced kinetic typography)."""
+        try:
+            resp = self._client.text_to_speech.convert_with_timestamps(
+                voice_id=voice_id, text=text, model_id=self.model_id, output_format=_OUTPUT_FORMAT,
+                voice_settings=self._voice_settings(voice_settings),
+            )
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_bytes(base64.b64decode(resp.audio_base_64))
+            al = resp.alignment
+            narration = Narration(
+                text=text, audio_path=out_path, chars="".join(al.characters),
+                char_starts_s=list(al.character_start_times_seconds),
+            )
+        except Exception as e:
+            raise NarratorError(f"timestamped synthesis failed for voice {voice_id}: {e}") from e
+        trace("voiceover", f"wrote {out_path.name} (+timestamps, {narration.duration_s:.1f}s)")
+        return narration
