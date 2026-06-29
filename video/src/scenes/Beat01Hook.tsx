@@ -27,7 +27,9 @@ const EDGES: FwEdge[] = [
   { from: "d", to: "e" },
 ];
 
-export const Beat01Hook: React.FC<ScriptProps & { headlineFontFamily?: string }> = (props) => {
+export const Beat01Hook: React.FC<
+  ScriptProps & { headlineFontFamily?: string; headlineWeight?: number }
+> = (props) => {
   const script = props.beats?.length ? props : STUB_SCRIPT;
   const frame = useCurrentFrame();
   const labelOpacity = interpolate(frame, [0, 20], [0, 1], { extrapolateRight: "clamp" });
@@ -62,6 +64,7 @@ export const Beat01Hook: React.FC<ScriptProps & { headlineFontFamily?: string }>
           durationInFrames={45}
           boxed
           fontFamily={props.headlineFontFamily ?? theme.fonts.headline}
+          fontWeight={props.headlineWeight ?? theme.weight.bold}
         />
 
         <div style={{ marginTop: theme.space.xxl }}>
