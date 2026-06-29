@@ -1,12 +1,14 @@
 // Brand theme for Remotion — loads the generated tokens (single source of truth: the Brand Bible)
-// and the brand fonts. Components import { theme } from "./theme" and never hard-code colors.
+// plus the design-system type scale/spacing for the "First Principles" editorial register.
+// Components import { theme } from "./theme" and never hard-code colors or sizes.
 import { loadFont as loadFraunces } from "@remotion/google-fonts/Fraunces";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 
 import brand from "./brand-theme.json";
 
-const fraunces = loadFraunces();
-const inter = loadInter();
+// Editorial serif for headlines; clean humanist sans for body/data (per the Brand Bible).
+const fraunces = loadFraunces("normal", { weights: ["400", "600", "700"], subsets: ["latin"] });
+const inter = loadInter("normal", { weights: ["400", "600", "700"], subsets: ["latin"] });
 
 export const theme = {
   direction: brand.direction,
@@ -19,10 +21,24 @@ export const theme = {
     text: string;
   },
   fonts: {
-    headline: fraunces.fontFamily, // Fraunces (resolved family name)
+    headline: fraunces.fontFamily, // Fraunces
     body: inter.fontFamily, // Inter
   },
-  palette: brand.palette,
+  // Type scale (px at 1080p) — relative, not arbitrary. The brand system's "magazine masthead
+  // over a clean dataset": large serif display, restrained sans body, one hero size for the stat.
+  type: {
+    statHero: 300, // the single number that matters (e.g. 95%)
+    display: 150,
+    h1: 92,
+    h2: 60,
+    lead: 40,
+    body: 32,
+    caption: 24,
+    label: 20, // uppercase, tracked
+  },
+  weight: { regular: 400, semibold: 600, bold: 700 },
+  space: { xs: 8, sm: 16, md: 24, lg: 40, xl: 64, xxl: 96 },
+  radius: { sm: 6, md: 12, lg: 20 },
 } as const;
 
 export type Theme = typeof theme;

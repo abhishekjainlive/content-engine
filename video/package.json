@@ -7,7 +7,9 @@
     "studio": "remotion studio",
     "render": "remotion render",
     "still": "remotion still",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "tsc --noEmit && vitest run"
   },
   "dependencies": {
     "@remotion/cli": "4.0.484",
@@ -19,6 +21,7 @@
   "devDependencies": {
     "@remotion/renderer": "4.0.484",
     "@types/react": "18.3.12",
-    "typescript": "5.6.3"
+    "typescript": "5.6.3",
+    "vitest": "2.1.8"
   }
 }
