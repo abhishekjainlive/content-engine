@@ -37,6 +37,8 @@ data/*.md
 # Node / Remotion subproject (video/) — installed deps & local render output
 video/node_modules/
 video/out/
+# downloaded stock assets (fetched via Pexels at build time)
+video/public/
 # installed agent skill (re-add via: npx skills add remotion-dev/skills)
 video/.agents/
 

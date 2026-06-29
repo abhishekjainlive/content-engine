@@ -14,6 +14,7 @@ export const NumberRoll: React.FC<{
   fontSize?: number;
   color?: string;
   boxed?: boolean;
+  fontFamily?: string;
 }> = ({
   to,
   suffix = "",
@@ -22,6 +23,7 @@ export const NumberRoll: React.FC<{
   fontSize = theme.type.statHero,
   color = theme.colors.text,
   boxed = false,
+  fontFamily = theme.fonts.headline,
 }) => {
   const frame = useCurrentFrame();
   const p = interpolate(frame, [startFrame, startFrame + durationInFrames], [0, 1], {
@@ -45,7 +47,7 @@ export const NumberRoll: React.FC<{
       style={{
         display: "inline-flex",
         alignItems: "baseline",
-        fontFamily: theme.fonts.headline,
+        fontFamily,
         fontWeight: theme.weight.bold,
         fontSize,
         lineHeight: 1,

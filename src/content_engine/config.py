@@ -113,7 +113,11 @@ class Settings(BaseSettings):
     voice_candidates: list[str] = Field(
         default_factory=lambda: ["Daniel", "George", "Brian", "Eric", "Bill"]
     )
-    selected_voice: str | None = None
+    selected_voice: str | None = "Brian"   # LOCKED: Brian — Deep, Resonant and Comforting
+
+    # Stock media (Pexels — free API key from https://www.pexels.com/api/). Key read from
+    # PEXELS_API_KEY. Used by the Visual Director's b_roll/photo treatments.
+    pexels_api_key: str = Field(default="", alias="PEXELS_API_KEY")
 
     # A safe default model for ad-hoc calls; per-agent overrides live in `models`.
     default_model: str = OPUS

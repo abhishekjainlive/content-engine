@@ -27,7 +27,7 @@ const EDGES: FwEdge[] = [
   { from: "d", to: "e" },
 ];
 
-export const Beat01Hook: React.FC<ScriptProps> = (props) => {
+export const Beat01Hook: React.FC<ScriptProps & { headlineFontFamily?: string }> = (props) => {
   const script = props.beats?.length ? props : STUB_SCRIPT;
   const frame = useCurrentFrame();
   const labelOpacity = interpolate(frame, [0, 20], [0, 1], { extrapolateRight: "clamp" });
@@ -55,7 +55,14 @@ export const Beat01Hook: React.FC<ScriptProps> = (props) => {
           {script.working_title.toUpperCase()}
         </div>
 
-        <NumberRoll to={95} suffix="%" startFrame={10} durationInFrames={45} boxed />
+        <NumberRoll
+          to={95}
+          suffix="%"
+          startFrame={10}
+          durationInFrames={45}
+          boxed
+          fontFamily={props.headlineFontFamily ?? theme.fonts.headline}
+        />
 
         <div style={{ marginTop: theme.space.xxl }}>
           <HighlightSweep startFrame={70} durationInFrames={24} fontSize={theme.type.h2}>
