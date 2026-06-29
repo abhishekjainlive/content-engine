@@ -1,0 +1,49 @@
+{
+  "$generated_from": "docs/brand_bible.json",
+  "$note": "GENERATED \u2014 edit the Brand Bible, then re-run theme_export. Do not hand-edit.",
+  "direction": "First Principles",
+  "colors": {
+    "background": "#0E1A2B",
+    "paper": "#F4EFE6",
+    "accent": "#E8A33D",
+    "graphite": "#5A6675",
+    "oxide": "#C2452D",
+    "text": "#FFFFFF"
+  },
+  "fonts": {
+    "headline": "Fraunces",
+    "body": "Inter"
+  },
+  "palette": [
+    {
+      "role": "primary/background",
+      "name": "Ink Navy",
+      "hex": "#0E1A2B"
+    },
+    {
+      "role": "background (light scenes)",
+      "name": "Bone Paper",
+      "hex": "#F4EFE6"
+    },
+    {
+      "role": "accent/highlight",
+      "name": "Signal Amber",
+      "hex": "#E8A33D"
+    },
+    {
+      "role": "secondary text / schematic lines",
+      "name": "Graphite",
+      "hex": "#5A6675"
+    },
+    {
+      "role": "contrarian/alert accent (sparing)",
+      "name": "Oxide Red",
+      "hex": "#C2452D"
+    },
+    {
+      "role": "text on dark",
+      "name": "Chalk",
+      "hex": "#FFFFFF"
+    }
+  ]
+}

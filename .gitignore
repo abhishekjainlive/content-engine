@@ -34,6 +34,15 @@ dist/
 data/*.json
 data/*.md
 
+# Node / Remotion subproject (video/) — installed deps & local render output
+video/node_modules/
+video/out/
+# installed agent skill (re-add via: npx skills add remotion-dev/skills)
+video/.agents/
+
+# Transient render inputs (the tracked record is videos/<slug>/render-manifest.json)
+videos/*/render-props.json
+
 # Generated media / working artifacts (large binaries stay out of git, incl. under videos/)
 output/
 *.mp4

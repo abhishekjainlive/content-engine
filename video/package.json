@@ -1,0 +1,24 @@
+{
+  "name": "youtube-engine-video",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Remotion video subproject for the content engine (Production stage). Renders the approved Script JSON with the locked brand theme into an MP4.",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render",
+    "still": "remotion still",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.484",
+    "@remotion/google-fonts": "4.0.484",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.484"
+  },
+  "devDependencies": {
+    "@remotion/renderer": "4.0.484",
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}
